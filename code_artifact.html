@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Мой Трекер: Еда · Зал · Бег</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #262c36;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.15);
+      --coral: #ef4444;
+      --coral-dim: rgba(239, 68, 68, 0.15);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 12px 12px calc(var(--nav-height) + 24px);
+      position: relative;
+    }
+
+    /* Typography & Utilities */
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    h2 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    h3 { font-size: 14px; font-weight: 600; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .small { font-size: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+    .hidden { display: none !important; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 44px;
+      padding: 10px 14px;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    button:active { transform: scale(0.97); opacity: 0.9; }
+    .btn-primary { background: var(--emerald); color: #052e16; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-amber { background: var(--amber); color: #1f1300; }
+    .btn-danger { background: var(--coral-dim); color: var(--coral); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger-solid { background: var(--coral); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .btn-xs { min-height: 32px; padding: 4px 8px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 44px; min-width: 44px; padding: 0; }
+    .w-full { width: 100%; }
+
+    /* Inputs */
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      min-height: 44px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    /* Pills & Chips */
+    .pills-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .pill.active-blue {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .pill.active-amber {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .segmented.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seg-btn {
+      min-height: 38px;
+      padding: 6px 8px;
+      font-size: 13px;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+    }
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* Progress Bars */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Calorie Ring */
+    .ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ring-box {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      flex-shrink: 0;
+    }
+    .ring-box svg {
+      transform: rotate(-90deg);
+      width: 116px;
+      height: 116px;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .ring-val { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .ring-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* Tags / Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+    .badge-emerald { background: var(--emerald-dim); color: var(--emerald); }
+    .badge-amber { background: var(--amber-dim); color: var(--amber); }
+    .badge-blue { background: var(--blue-dim); color: var(--blue); }
+    .badge-coral { background: var(--coral-dim); color: var(--coral); }
+
+    /* List Items */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item:first-child { padding-top: 0; }
+
+    /* Recipe Card */
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .recipe-details {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .recipe-details p { margin-bottom: 6px; }
+    .recipe-details strong { color: var(--text); }
+
+    /* Gym Sets */
+    .set-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 44px 36px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .set-row input {
+      min-height: 40px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .set-check {
+      width: 44px;
+      min-height: 40px;
+      padding: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .set-check.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #052e16;
+    }
+
+    /* Sticky Rest Timer */
+    .timer-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .timer-display {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--blue);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: var(--nav-height);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      min-height: var(--nav-height);
+      flex-direction: column;
+      gap: 3px;
+      padding: 6px 2px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .nav-btn.active { color: var(--emerald); }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--emerald);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.error {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    /* SVG Chart */
+    .chart-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px 4px;
+      margin: 10px 0;
+    }
+
+    /* Tab Panes */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Сохранено!</div>
+
+  <div class="app-shell">
+    <!-- ==================== TAB 1: СЕГОДНЯ ==================== -->
+    <section id="tab-today" class="tab-pane active">
+      <!-- Date Navigator -->
+      <div class="between mb-12">
+        <button class="btn-icon btn-outline" onclick="changeDate(-1)" aria-label="Предыдущий день">‹</button>
+        <div style="text-align:center;">
+          <div id="today-date-label" style="font-weight:700; font-size:16px;">Сегодня</div>
+          <div id="today-date-sub" class="muted small"></div>
+        </div>
+        <button class="btn-icon btn-outline" onclick="changeDate(1)" aria-label="Следующий день">›</button>
+      </div>
+
+      <!-- Day Mode Toggle -->
+      <div class="segmented mb-12">
+        <button id="mode-normal-btn" class="seg-btn active" onclick="setDayMode('normal')">Обычный (2300)</button>
+        <button id="mode-heavy-btn" class="seg-btn" onclick="setDayMode('heavy')">Кросс / Сутки (2600)</button>
+      </div>
+
+      <!-- Activity Badge if logged today -->
+      <div id="today-activity-badge" class="card hidden" style="padding:10px 14px; border-color: var(--blue);"></div>
+
+      <!-- Calorie & Macros Card -->
+      <div class="card">
+        <div class="ring-wrap">
+          <div class="ring-box">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#262c36" stroke-width="10"></circle>
+              <circle id="kcal-ring" cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="kcal-rem-val" class="ring-val">2300</div>
+              <div id="kcal-rem-sub" class="ring-sub">осталось</div>
+            </div>
+          </div>
+          <div class="col" style="flex:1; gap:10px;">
+            <div class="between">
+              <span class="muted">Съедено</span>
+              <strong id="kcal-eaten-text">0 / 2300 ккал</strong>
+            </div>
+            <!-- Protein -->
+            <div>
+              <div class="between small mb-8" style="margin-bottom:3px;">
+                <span style="color:var(--emerald); font-weight:600;">Белки</span>
+                <span id="macro-p-text">0 / 165 г</span>
+              </div>
+              <div class="bar-track"><div id="bar-p" class="bar-fill" style="width:0%; background:var(--emerald);"></div></div>
+            </div>
+            <!-- Fat -->
+            <div>
+              <div class="between small" style="margin-bottom:3px;">
+                <span style="color:var(--amber); font-weight:600;">Жиры</span>
+                <span id="macro-f-text">0 / 65 г</span>
+              </div>
+              <div class="bar-track"><div id="bar-f" class="bar-fill" style="width:0%; background:var(--amber);"></div></div>
+            </div>
+            <!-- Carbs -->
+            <div>
+              <div class="between small" style="margin-bottom:3px;">
+                <span style="color:var(--blue); font-weight:600;">Углеводы</span>
+                <span id="macro-c-text">0 / 245 г</span>
+              </div>
+              <div class="bar-track"><div id="bar-c" class="bar-fill" style="width:0%; background:var(--blue);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Protein Buffer before 17:00 -->
+      <div class="card">
+        <div class="between mb-8">
+          <div class="row">
+            <span style="font-size:18px;">🛡️</span>
+            <div>
+              <h3>Белковый буфер до 17:00</h3>
+              <div id="buffer-status" class="muted small">Добери ещё 85 г до 17:00</div>
+            </div>
+          </div>
+          <strong id="buffer-val" style="color:var(--emerald);">0 / 85 г</strong>
+        </div>
+        <div class="bar-track">
+          <div id="bar-buffer" class="bar-fill" style="width:0%; background:var(--emerald);"></div>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="card">
+        <div class="between mb-8">
+          <div class="row">
+            <span style="font-size:18px;">💧</span>
+            <div>
+              <h3>Вода</h3>
+              <div id="water-text" class="muted small">0 / 2500 мл</div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn-xs btn-outline" onclick="addWater(-250)">-250</button>
+            <button class="btn-xs btn-blue" onclick="addWater(250)">+250</button>
+            <button class="btn-xs btn-blue" onclick="addWater(500)">+500</button>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div id="bar-water" class="bar-fill" style="width:0%; background:var(--blue);"></div>
+        </div>
+      </div>
+
+      <!-- Today's Food Log -->
+      <div class="card">
+        <div class="between mb-12">
+          <h2 style="margin:0;">Дневник питания</h2>
+          <button class="btn-sm btn-primary" onclick="switchTab('food')">+ Добавить еду</button>
+        </div>
+        <div id="today-food-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ЕДА ==================== -->
+    <section id="tab-food" class="tab-pane">
+      <h1 class="mb-8">Питание и рецепты</h1>
+
+      <!-- Meal Selector Pills -->
+      <div class="pills-scroll mb-12" id="meal-pills">
+        <button class="pill active" onclick="selectMeal('Завтрак', this)">Завтрак</button>
+        <button class="pill" onclick="selectMeal('Обед', this)">Обед</button>
+        <button class="pill" onclick="selectMeal('Перекус 17:00', this)">Перекус 17:00</button>
+        <button class="pill" onclick="selectMeal('Ужин', this)">Ужин</button>
+        <button class="pill" onclick="selectMeal('Десерт', this)">Десерт</button>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="segmented cols-3 mb-12">
+        <button id="food-sub-recipes" class="seg-btn active" onclick="switchFoodSub('recipes')">Рецепты (11)</button>
+        <button id="food-sub-products" class="seg-btn" onclick="switchFoodSub('products')">Продукты (115+)</button>
+        <button id="food-sub-custom" class="seg-btn" onclick="switchFoodSub('custom')">+ Свой</button>
+      </div>
+
+      <!-- Sub-tab 1: Recipes -->
+      <div id="pane-recipes"></div>
+
+      <!-- Sub-tab 2: Products Database -->
+      <div id="pane-products" class="hidden">
+        <input type="text" id="prod-search" placeholder="Поиск продукта (например: гречка, творог...)" oninput="renderProducts()" class="mb-8">
+        <div class="pills-scroll mb-12" id="cat-pills"></div>
+        <div id="products-list" class="card" style="padding:8px 12px;"></div>
+      </div>
+
+      <!-- Sub-tab 3: Custom Food -->
+      <div id="pane-custom" class="hidden">
+        <div class="card">
+          <h2>1. Быстрый ввод порции на сегодня</h2>
+          <p class="muted small mb-8">Разовая запись прямо в дневник (<span id="quick-meal-label">Завтрак</span>)</p>
+          <div class="col">
+            <div><label>Название блюда / перекуса</label><input id="qf-name" placeholder="Например: Шаурма домашняя"></div>
+            <div class="grid-4">
+              <div><label>Ккал</label><input id="qf-kcal" type="number" inputmode="decimal" placeholder="450"></div>
+              <div><label>Белки</label><input id="qf-p" type="number" inputmode="decimal" placeholder="30"></div>
+              <div><label>Жиры</label><input id="qf-f" type="number" inputmode="decimal" placeholder="15"></div>
+              <div><label>Углев.</label><input id="qf-c" type="number" inputmode="decimal" placeholder="45"></div>
+            </div>
+            <button class="btn-primary w-full mt-8" onclick="addQuickPortion()">Добавить в дневник</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Сохранить свой продукт в базу (на 100 г)</h2>
+          <p class="muted small mb-8">Появится в поиске продуктов в категории «Мои»</p>
+          <div class="col">
+            <div><label>Название продукта</label><input id="cf-name" placeholder="Например: Творог 5% Магнит"></div>
+            <div class="grid-4">
+              <div><label>Ккал</label><input id="cf-kcal" type="number" inputmode="decimal" placeholder="121"></div>
+              <div><label>Белки</label><input id="cf-p" type="number" inputmode="decimal" placeholder="17"></div>
+              <div><label>Жиры</label><input id="cf-f" type="number" inputmode="decimal" placeholder="5"></div>
+              <div><label>Углев.</label><input id="cf-c" type="number" inputmode="decimal" placeholder="2"></div>
+            </div>
+            <button class="btn-blue w-full mt-8" onclick="saveCustomProduct()">Сохранить в базу</button>
+          </div>
+          <div id="custom-products-manage" class="mt-12"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ЗАЛ (DDX) ==================== -->
+    <section id="tab-gym" class="tab-pane">
+      <h1 class="mb-8">Зал DDX · Силовые</h1>
+
+      <!-- Sticky Rest Timer -->
+      <div class="timer-bar">
+        <div class="between mb-8">
+          <div class="row">
+            <span style="font-size:18px;">⏱️</span>
+            <span class="muted" style="font-weight:600;">Таймер отдыха</span>
+          </div>
+          <div id="timer-display" class="timer-display">00:00</div>
+        </div>
+        <div class="grid-4 mb-8">
+          <button class="btn-xs btn-outline" onclick="startTimer(60)">60с</button>
+          <button class="btn-xs btn-outline" onclick="startTimer(90)">90с</button>
+          <button class="btn-xs btn-outline" onclick="startTimer(120)">120с</button>
+          <button class="btn-xs btn-outline" onclick="startTimer(150)">150с</button>
+        </div>
+        <div class="grid-2">
+          <button id="timer-pause-btn" class="btn-xs btn-blue" onclick="togglePauseTimer()">Пауза / Старт</button>
+          <button class="btn-xs btn-outline" onclick="resetTimer()">Сброс</button>
+        </div>
+      </div>
+
+      <!-- Template Selector -->
+      <div class="card">
+        <h2>Выбрать шаблон тренировки</h2>
+        <div class="col">
+          <button class="btn-outline w-full between" style="justify-content:space-between;" onclick="loadGymTemplate('legs')">
+            <span>🦵 Ноги (Компактная база DDX)</span><span class="badge">5 упр.</span>
+          </button>
+          <button class="btn-outline w-full between" style="justify-content:space-between;" onclick="loadGymTemplate('upper')">
+            <span>💪 Верх + Кор (DDX → 20 подтягиваний)</span><span class="badge">6 упр.</span>
+          </button>
+          <button class="btn-outline w-full between" style="justify-content:space-between;" onclick="loadGymTemplate('home')">
+            <span>🏠 Дом / Наряд (Кор и планки)</span><span class="badge">4 упр.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Workout Logger -->
+      <div id="active-workout-box" class="hidden">
+        <div class="card" style="border-color: var(--emerald);">
+          <div class="between mb-8">
+            <h2 id="active-workout-title" style="margin:0; color:var(--emerald);">Тренировка</h2>
+            <span id="active-workout-stats" class="badge badge-emerald">0 подх · 0 кг</span>
+          </div>
+          <div id="active-exercises-list"></div>
+
+          <!-- Add Exercise On The Fly -->
+          <div class="row mt-12">
+            <input id="new-ex-name" placeholder="Добавить упражнение...">
+            <button class="btn-outline" onclick="addCustomExercise()" style="white-space:nowrap;">+ Упр.</button>
+          </div>
+
+          <div class="grid-2 mt-12">
+            <button class="btn-primary w-full" onclick="finishWorkout()">Завершить и сохранить</button>
+            <button class="btn-danger w-full" onclick="cancelWorkout()">Отменить</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workout History -->
+      <div class="card">
+        <h2>История тренировок</h2>
+        <div id="gym-history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: БЕГ И ПРОГРЕСС ==================== -->
+    <section id="tab-run" class="tab-pane">
+      <h1 class="mb-8">Бег и Сушка</h1>
+
+      <!-- Weekly Running Dashboard -->
+      <div class="card">
+        <div class="between mb-8">
+          <div>
+            <h2 style="margin:0;">Недельный объём (Пн–Вс)</h2>
+            <div class="muted small">Набор высоты за неделю: <strong id="week-elev" style="color:var(--text);">+0 м</strong></div>
+          </div>
+          <div style="text-align:right;">
+            <strong id="week-km" style="font-size:18px; color:var(--blue);">0 / 45 км</strong>
+          </div>
+        </div>
+        <div class="bar-track mb-12">
+          <div id="bar-week-km" class="bar-fill" style="width:0%; background:var(--blue);"></div>
+        </div>
+
+        <label>Фаза цикла (Волна 3+1)</label>
+        <div class="pills-scroll" id="phase-pills">
+          <button class="pill active-blue" onclick="setRunPhase('Неделя 1 · База')">Нед 1 База</button>
+          <button class="pill" onclick="setRunPhase('Неделя 2 · База+')">Нед 2 База+</button>
+          <button class="pill" onclick="setRunPhase('Неделя 3 · Пик')">Нед 3 Пик</button>
+          <button class="pill" onclick="setRunPhase('Неделя 4 · Разгрузка')">Нед 4 Разгрузка</button>
+        </div>
+      </div>
+
+      <!-- Quick Add Run -->
+      <div class="card">
+        <h2>Записать пробежку</h2>
+        <div class="col">
+          <div class="grid-2">
+            <div><label>Дистанция (км)</label><input id="run-km" type="number" step="0.1" inputmode="decimal" placeholder="10.5"></div>
+            <div><label>Набор высоты (+м)</label><input id="run-elev" type="number" inputmode="numeric" placeholder="320"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Время (мин)</label><input id="run-min" type="number" inputmode="numeric" placeholder="62"></div>
+            <div><label>Средний пульс (уд/мин)</label><input id="run-hr" type="number" inputmode="numeric" placeholder="142"></div>
+          </div>
+          <div>
+            <label>Пульсовая зона / Тип</label>
+            <select id="run-zone">
+              <option value="Зона 1–2 База">Зона 1–2 База</option>
+              <option value="Зона 3 Темп">Зона 3 Темп</option>
+              <option value="Зона 4–5 Интервалы">Зона 4–5 Интервалы</option>
+              <option value="Дорожка DDX">Дорожка DDX</option>
+            </select>
+          </div>
+          <div><label>Маршрут / заметка</label><input id="run-note" placeholder="Например: Маркотх, лёгкий ветер"></div>
+          <button class="btn-blue w-full" onclick="addRunLog()">Сохранить пробежку</button>
+        </div>
+      </div>
+
+      <!-- Run History -->
+      <div class="card">
+        <h2>Журнал пробежек</h2>
+        <div id="run-history-list"></div>
+      </div>
+
+      <!-- Body Weight & Waist Tracker -->
+      <div class="card">
+        <div class="between mb-8">
+          <h2 style="margin:0;">Вес и талия (Сушка)</h2>
+          <span id="weight-goal-badge" class="badge badge-emerald">86 → 78 кг</span>
+        </div>
+        <div class="between small mb-8">
+          <span id="weight-progress-text" class="muted">Сброшено: 0 кг</span>
+          <strong id="weight-current-text">—</strong>
+        </div>
+        <div class="bar-track mb-12">
+          <div id="bar-weight" class="bar-fill" style="width:0%; background:var(--emerald);"></div>
+        </div>
+
+        <!-- SVG Weight Chart -->
+        <div id="weight-chart-container" class="chart-box"></div>
+
+        <!-- Inline Form -->
+        <div class="grid-3 mb-8">
+          <div><label>Вес (кг)</label><input id="body-weight" type="number" step="0.1" inputmode="decimal" placeholder="85.4"></div>
+          <div><label>Талия (см)</label><input id="body-waist" type="number" step="0.5" inputmode="decimal" placeholder="92"></div>
+          <div><label>Дата</label><input id="body-date" type="date"></div>
+        </div>
+        <button class="btn-primary w-full mb-12" onclick="addBodyLog()">Записать замер</button>
+
+        <div id="body-history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: НАСТРОЙКИ ==================== -->
+    <section id="tab-settings" class="tab-pane">
+      <h1 class="mb-8">Настройки и профиль</h1>
+
+      <!-- Storage Status -->
+      <div class="card between" style="padding:10px 14px;">
+        <span class="muted small">Хранилище данных</span>
+        <span id="storage-status-badge" class="badge badge-blue">LocalStorage</span>
+      </div>
+
+      <!-- Profile & Targets -->
+      <div class="card">
+        <h2>Мои нормы</h2>
+        <div class="col">
+          <div><label>Имя</label><input id="set-name" placeholder="Алексей"></div>
+
+          <h3 class="mt-8" style="color:var(--amber);">Обычный день</h3>
+          <div class="grid-4">
+            <div><label>Ккал</label><input id="set-n-kcal" type="number"></div>
+            <div><label>Белки</label><input id="set-n-p" type="number"></div>
+            <div><label>Жиры</label><input id="set-n-f" type="number"></div>
+            <div><label>Углев.</label><input id="set-n-c" type="number"></div>
+          </div>
+
+          <h3 class="mt-8" style="color:var(--blue);">День кросса / суточного наряда</h3>
+          <div class="grid-4">
+            <div><label>Ккал</label><input id="set-h-kcal" type="number"></div>
+            <div><label>Белки</label><input id="set-h-p" type="number"></div>
+            <div><label>Жиры</label><input id="set-h-f" type="number"></div>
+            <div><label>Углев.</label><input id="set-h-c" type="number"></div>
+          </div>
+
+          <div class="grid-3 mt-8">
+            <div><label>Буфер Б до 17ч</label><input id="set-buf" type="number"></div>
+            <div><label>Вода (мл)</label><input id="set-water" type="number"></div>
+            <div><label>Бег/нед (км)</label><input id="set-rungoal" type="number"></div>
+          </div>
+
+          <div class="grid-2">
+            <div><label>Старт. вес (кг)</label><input id="set-w-start" type="number" step="0.1"></div>
+            <div><label>Целевой вес (кг)</label><input id="set-w-goal" type="number" step="0.1"></div>
+          </div>
+
+          <button class="btn-primary w-full mt-8" onclick="saveSettingsForm()">Сохранить настройки</button>
+        </div>
+      </div>
+
+      <!-- Mifflin-St Jeor Calculator -->
+      <div class="card">
+        <h2>Калькулятор норм под себя</h2>
+        <p class="muted small mb-8">Формула Миффлина-Сан Жеора — удобно настроить приложение, если поделился им с другом</p>
+        <div class="col">
+          <div class="grid-2">
+            <div>
+              <label>Пол</label>
+              <select id="calc-sex">
+                <option value="m">Мужской</option>
+                <option value="f">Женский</option>
+              </select>
+            </div>
+            <div><label>Возраст (лет)</label><input id="calc-age" type="number" value="36"></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Вес (кг)</label><input id="calc-w" type="number" step="0.1" value="86"></div>
+            <div><label>Рост (см)</label><input id="calc-h" type="number" value="180"></div>
+          </div>
+          <div>
+            <label>Активность</label>
+            <select id="calc-act">
+              <option value="1.2">Сидячая (минимум спорта)</option>
+              <option value="1.375">Лёгкая (1–3 трен/нед)</option>
+              <option value="1.55" selected>Средняя (3–5 трен/нед)</option>
+              <option value="1.725">Высокая (6–7 трен/нед, бег+зал)</option>
+            </select>
+          </div>
+          <div>
+            <label>Цель</label>
+            <select id="calc-goal">
+              <option value="cut" selected>Сушка (-18% ккал)</option>
+              <option value="maintain">Поддержание</option>
+              <option value="bulk">Набор (+12% ккал)</option>
+            </select>
+          </div>
+          <button class="btn-blue w-full" onclick="applyCalculator()">Рассчитать и применить нормы</button>
+        </div>
+      </div>
+
+      <!-- Backup & Transfer -->
+      <div class="card">
+        <h2>Резервная копия и сброс</h2>
+        <div class="col">
+          <div class="grid-2">
+            <button class="btn-outline w-full" onclick="exportJSONCopy()">Копировать JSON</button>
+            <button class="btn-outline w-full" onclick="exportJSONDownload()">Скачать файл</button>
+          </div>
+          <textarea id="import-json-area" rows="3" placeholder="Вставь сюда JSON для восстановления..."></textarea>
+          <button class="btn-outline w-full" onclick="importJSON()">Импортировать данные</button>
+          <button id="reset-all-btn" class="btn-danger w-full mt-8" onclick="handleResetAll()">Сбросить все данные</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: ADD PRODUCT GRAMS ==================== -->
+  <div id="product-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal-sheet">
+      <div class="between mb-8">
+        <h2 id="pm-title" style="margin:0;">Продукт</h2>
+        <button class="btn-xs btn-outline" onclick="closeProductModal()">✕</button>
+      </div>
+      <div id="pm-base" class="muted small mb-12">На 100 г: 0 ккал</div>
+
+      <label>Вес порции (граммы)</label>
+      <input id="pm-grams" type="number" inputmode="decimal" value="100" oninput="updateProductModalPreview()" class="mb-8">
+
+      <div class="grid-4 mb-12">
+        <button class="btn-xs btn-outline" onclick="setModalGrams(50)">50 г</button>
+        <button class="btn-xs btn-outline" onclick="setModalGrams(100)">100 г</button>
+        <button class="btn-xs btn-outline" onclick="setModalGrams(150)">150 г</button>
+        <button class="btn-xs btn-outline" onclick="setModalGrams(200)">200 г</button>
+      </div>
+
+      <div class="card" style="background:var(--bg); padding:10px 12px; margin-bottom:12px;">
+        <div class="between">
+          <strong id="pm-calc-kcal" style="color:var(--amber); font-size:16px;">0 ккал</strong>
+          <span id="pm-calc-macros" class="small">Б: 0 · Ж: 0 · У: 0</span>
+        </div>
+      </div>
+
+      <button class="btn-primary w-full" onclick="confirmAddProduct()">Добавить в «<span id="pm-meal-name">Завтрак</span>»</button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Сегодня</span>
+      </button>
+      <button class="nav-btn" data-tab="food" onclick="switchTab('food')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        <span>Еда</span>
+      </button>
+      <button class="nav-btn" data-tab="gym" onclick="switchTab('gym')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 10v4"/><path d="M20 10v4"/><path d="M7 7v10"/><path d="M17 7v10"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        <span>Зал</span>
+      </button>
+      <button class="nav-btn" data-tab="run" onclick="switchTab('run')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Бег</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Настройки</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /* ============================================================
+       1. TELEGRAM SDK & HAPTIC HELPER
+       ============================================================ */
+    const tg = window.Telegram?.WebApp || null;
+    const hasCloud = Boolean(tg && tg.CloudStorage);
+
+    try {
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#0d1117');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#0d1117');
+      }
+    } catch (e) {}
+
+    function haptic(type = 'light') {
+      try {
+        if (!tg?.HapticFeedback) return;
+        if (type === 'success' || type === 'warning' || type === 'error') {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* ============================================================
+       2. STORAGE LAYER (localStorage + Telegram CloudStorage)
+       ============================================================ */
+    const Storage = {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          const str = JSON.stringify(val);
+          localStorage.setItem(key, str);
+          if (hasCloud && str.length < 4000) {
+            tg.CloudStorage.setItem(key, str, () => {});
+          }
+        } catch (e) {}
+      },
+      syncFromCloud(keys, onDone) {
+        if (!hasCloud) { if (onDone) onDone(); return; }
+        try {
+          tg.CloudStorage.getItems(keys, (err, values) => {
+            if (!err && values) {
+              Object.keys(values).forEach(k => {
+                if (values[k]) {
+                  try { localStorage.setItem(k, values[k]); } catch (e) {}
+                }
+              });
+            }
+            if (onDone) onDone();
+          });
+        } catch (e) {
+          if (onDone) onDone();
+        }
+      }
+    };
+
+    /* ============================================================
+       3. DEFAULT DATA, RECIPES (11), PRODUCTS (115+), GYM TEMPLATES
+       ============================================================ */
+    const DEFAULT_SETTINGS = {
+      name: 'Алексей',
+      normal: { kcal: 2300, p: 165, f: 65, c: 245 },
+      heavy:  { kcal: 2600, p: 165, f: 65, c: 320 },
+      proteinBuffer: 85,
+      waterGoal: 2500,
+      runGoal: 45,
+      runPhase: 'Неделя 1 · База',
+      startWeight: 86,
+      goalWeight: 78
+    };
+
+    const RECIPES = [
+      { id:'r1', name:'Шакшука с творогом и хлебом', kcal:600, p:43, f:20, c:60, time:'12 мин',
+        ing:'3 яйца, 150 г помидоров, 120 г зернёного творога 5%, 70 г ц/з хлеба, 1 ч.л. масла.',
+        steps:'Потушить помидоры 3–4 мин, вбить яйца под крышку 5 мин, подать с творогом и хлебом.' },
+      { id:'r2', name:'Овсяноблин с сыром и куриной грудкой', kcal:590, p:42, f:21, c:56, time:'12 мин',
+        ing:'60 г овсянки, 2 яйца, 50 мл молока 1.5%, 30 г сыра, 70 г готовой куриной грудки, 100 г огурца.',
+        steps:'Смешать овсянку, яйца и молоко, жарить под крышкой по 3 мин с каждой стороны, выложить начинку и сложить.' },
+      { id:'r3', name:'Гречка с куриным филе и сыром', kcal:680, p:52, f:16, c:78, time:'15 мин',
+        ing:'200 г сырого куриного филе, 80 г сухой гречки (~220 г варёной), 25 г сыра, 150 г овощей, 1 ч.л. масла.',
+        steps:'Обжарить курицу 7–8 мин, смешать с гречкой и сыром.' },
+      { id:'r4', name:'Макароны тв. сортов с фаршем индейки', kcal:670, p:48, f:16, c:80, time:'15 мин',
+        ing:'80 г сухих макарон, 180 г фарша индейки, 2 ст.л. томатной пасты, 15 г сыра, чеснок.',
+        steps:'Сварить макароны, обжарить фарш с томатом и чесноком, смешать.' },
+      { id:'r5', name:'Индейка со стручковой фасолью и картофелем', kcal:540, p:48, f:12, c:56, time:'15 мин',
+        ing:'200 г филе индейки, 250 г заморож. стручковой фасоли, 180 г отварного картофеля, 1 ч.л. масла, чеснок.',
+        steps:'Тушить индейку с фасолью 10–12 мин под крышкой, подать с картофелем.' },
+      { id:'r6', name:'Минтай с овощами и картофелем', kcal:480, p:44, f:10, c:53, time:'15 мин',
+        ing:'250 г филе минтая, 200 г овощей (брокколи, морковь, лук), 200 г отварного картофеля, 1 ст.л. томатной пасты, 1 ч.л. масла.',
+        steps:'Тушить рыбу с овощами и 50 мл воды 12 мин под крышкой.' },
+      { id:'r7', name:'Омлет с курицей, салатом и хлебом', kcal:570, p:46, f:22, c:40, time:'12 мин',
+        ing:'3 яйца, 50 мл молока, 130 г готовой куриной грудки, 300 г салата, 1 ст.л. масла, 35 г ц/з хлеба.',
+        steps:'Взбить яйца с молоком, залить курицу под крышку 6 мин, подать с салатом и хлебом.' },
+      { id:'r8', name:'Лаваш с тунцом, яйцом и огурцом', kcal:450, p:42, f:12, c:42, time:'10 мин',
+        ing:'130 г тунца в собств. соку, 2 варёных яйца, 1 ст.л. сметаны 15%, 80 г огурца, 70 г лаваша.',
+        steps:'Размять, завернуть в лаваш и подрумянить по 1 мин на сухой сковороде.' },
+      { id:'r9', name:'Творожный крем с бананом, какао и орехами', kcal:410, p:28, f:12, c:46, time:'5 мин',
+        ing:'200 г мягкого творога 5%, 120 г банана, 1 ч.л. какао, 15 г грецких орехов.',
+        steps:'Размять/взбить до мусса, посыпать орехами.' },
+      { id:'r10', name:'Кекс-сырник в кружке за 3 минуты', kcal:290, p:28, f:7, c:28, time:'7 мин',
+        ing:'180 г творога 5%, 1 яйцо, 20 г овсянки, разрыхлитель, 1 ч.л. варенья.',
+        steps:'Перемешать в кружке, 3 мин в микроволновке на макс. мощности.' },
+      { id:'r11', name:'Протеиновый какао-шейк с вишней', kcal:210, p:25, f:3, c:20, time:'5 мин',
+        ing:'1 скуп протеина (или 150 г мягкого творога 0–5%), 200 мл молока 1.5%, 100 г заморож. вишни, 1 ч.л. какао.',
+        steps:'Взбить в блендере 30 сек.' }
+    ];
+
+    // 116 everyday Russian products (per 100g: [name, cat, kcal, p, f, c])
+    const BASE_PRODUCTS_RAW = [
+      // Мясо/Рыба (24)
+      ['Куриная грудка (сырая)','Мясо/Рыба',113,23.6,1.9,0.4],
+      ['Куриная грудка (варёная/запеч.)','Мясо/Рыба',150,29.5,3.2,0],
+      ['Филе куриного бедра без кожи','Мясо/Рыба',145,19.5,7.2,0],
+      ['Филе индейки (сырое)','Мясо/Рыба',115,21.6,2.5,0],
+      ['Филе индейки (готовое)','Мясо/Рыба',155,28,4.2,0],
+      ['Фарш индейки нежирный','Мясо/Рыба',145,19,7.5,0],
+      ['Фарш куриный','Мясо/Рыба',143,17.4,8.1,0],
+      ['Фарш говяжий','Мясо/Рыба',210,18,15,0],
+      ['Говядина постная (сырая)','Мясо/Рыба',158,22.2,7.1,0],
+      ['Говядина отварная','Мясо/Рыба',215,26,12,0],
+      ['Свиная вырезка нежирная','Мясо/Рыба',142,20.5,6.5,0],
+      ['Печень куриная','Мясо/Рыба',138,20.4,5.9,0.7],
+      ['Минтай филе','Мясо/Рыба',72,15.9,0.9,0],
+      ['Треска филе','Мясо/Рыба',78,17.7,0.7,0],
+      ['Скумбрия','Мясо/Рыба',191,18,13.2,0],
+      ['Лосось / Сёмга','Мясо/Рыба',208,20,13.4,0],
+      ['Горбуша','Мясо/Рыба',140,20.5,6.5,0],
+      ['Сельдь слабосолёная','Мясо/Рыба',217,19.8,15.4,0],
+      ['Тунец в собственном соку','Мясо/Рыба',96,21,0.8,0],
+      ['Креветки варёные','Мясо/Рыба',95,20.5,1.2,0],
+      ['Кальмар отварной','Мясо/Рыба',110,21,2,1],
+      ['Крабовые палочки','Мясо/Рыба',95,7,1,14],
+      ['Ветчина из индейки','Мясо/Рыба',110,14,4,4],
+      ['Сосиски молочные','Мясо/Рыба',260,11,23,2],
+
+      // Молочка/Яйца (18)
+      ['Яйцо куриное (целое)','Молочка/Яйца',157,12.7,11.5,0.7],
+      ['Белок яичный','Молочка/Яйца',48,11,0.1,0.7],
+      ['Творог 0% обезжиренный','Молочка/Яйца',85,18,0.2,1.8],
+      ['Творог 5% пачковый','Молочка/Яйца',121,17.2,5,1.8],
+      ['Творог зернёный 5%','Молочка/Яйца',105,13,5,2],
+      ['Творог мягкий 5%','Молочка/Яйца',104,10,5,3.5],
+      ['Творог 9%','Молочка/Яйца',159,16.7,9,2],
+      ['Молоко 1.5%','Молочка/Яйца',44,2.8,1.5,4.7],
+      ['Молоко 2.5%','Молочка/Яйца',52,2.8,2.5,4.7],
+      ['Кефир 1%','Молочка/Яйца',40,3,1,4],
+      ['Кефир 2.5%','Молочка/Яйца',51,2.9,2.5,4],
+      ['Ряженка 2.5%','Молочка/Яйца',54,2.9,2.5,4.2],
+      ['Йогурт греческий натуральный 2%','Молочка/Яйца',66,8,2,4],
+      ['Сметана 15%','Молочка/Яйца',162,2.6,15,3.6],
+      ['Сыр твёрдый (Российский/Тильзитер)','Молочка/Яйца',350,24,28,0],
+      ['Сыр лёгкий 15–17%','Молочка/Яйца',250,30,15,0],
+      ['Сыр творожный сливочный','Молочка/Яйца',240,6,22,3.5],
+      ['Моцарелла','Молочка/Яйца',250,21,18,1],
+
+      // Крупы/Хлеб (19)
+      ['Гречка (сухая)','Крупы/Хлеб',343,12.6,3.3,62.1],
+      ['Гречка (варёная)','Крупы/Хлеб',110,4.2,1.1,21.3],
+      ['Рис белый (сухой)','Крупы/Хлеб',344,6.7,0.7,78.9],
+      ['Рис белый (варёный)','Крупы/Хлеб',130,2.7,0.3,28],
+      ['Овсяные хлопья (сухие)','Крупы/Хлеб',352,12.3,6.1,61.8],
+      ['Овсяная каша на воде','Крупы/Хлеб',88,3,1.7,15],
+      ['Макароны тв. сортов (сухие)','Крупы/Хлеб',350,12,1.5,71],
+      ['Макароны тв. сортов (варёные)','Крупы/Хлеб',135,4.5,0.5,27],
+      ['Булгур (сухой)','Крупы/Хлеб',342,12.3,1.3,63.4],
+      ['Перловка (сухая)','Крупы/Хлеб',320,9.3,1.1,66.9],
+      ['Киноа (сухая)','Крупы/Хлеб',368,14.1,6.1,64.2],
+      ['Чечевица красная (сухая)','Крупы/Хлеб',314,24,1.5,53],
+      ['Фасоль консервированная','Крупы/Хлеб',99,6.7,0.3,17.4],
+      ['Хлеб цельнозерновой','Крупы/Хлеб',245,9,3,45],
+      ['Хлеб ржаной / Бородинский','Крупы/Хлеб',210,6.8,1.3,41],
+      ['Батон белый','Крупы/Хлеб',265,7.5,2.9,51],
+      ['Лаваш тонкий армянский','Крупы/Хлеб',240,8,1,50],
+      ['Хлебцы цельнозерновые','Крупы/Хлеб',310,10,2.5,60],
+      ['Картофель отварной','Крупы/Хлеб',82,2,0.4,16.7],
+
+      // Овощи/Фрукты (22)
+      ['Огурец свежий','Овощи/Фрукты',15,0.8,0.1,2.8],
+      ['Помидор свежий','Овощи/Фрукты',20,1.1,0.2,3.7],
+      ['Перец болгарский','Овощи/Фрукты',27,1.3,0.1,5.3],
+      ['Капуста белокочанная','Овощи/Фрукты',27,1.8,0.1,4.7],
+      ['Капуста квашеная','Овощи/Фрукты',19,1.8,0.1,3],
+      ['Брокколи','Овощи/Фрукты',34,2.8,0.4,6.6],
+      ['Фасоль стручковая заморож.','Овощи/Фрукты',31,2,0.2,4.5],
+      ['Морковь свежая','Овощи/Фрукты',35,1.3,0.1,6.9],
+      ['Свёкла отварная','Овощи/Фрукты',49,1.8,0.1,10.8],
+      ['Кабачок','Овощи/Фрукты',24,0.6,0.3,4.6],
+      ['Лук репчатый','Овощи/Фрукты',41,1.4,0.2,8.2],
+      ['Шампиньоны','Овощи/Фрукты',27,4.3,1,0.1],
+      ['Овощная смесь замороженная','Овощи/Фрукты',45,2,0.3,8],
+      ['Банан','Овощи/Фрукты',95,1.5,0.2,21.8],
+      ['Яблоко','Овощи/Фрукты',47,0.4,0.4,9.8],
+      ['Апельсин','Овощи/Фрукты',43,0.9,0.2,8.1],
+      ['Мандарин','Овощи/Фрукты',38,0.8,0.2,7.5],
+      ['Груша','Овощи/Фрукты',47,0.4,0.3,10.3],
+      ['Киви','Овощи/Фрукты',47,0.8,0.4,8.1],
+      ['Вишня замороженная','Овощи/Фрукты',52,0.8,0.2,10.6],
+      ['Клубника / Ягоды','Овощи/Фрукты',41,0.8,0.4,7.5],
+      ['Авокадо','Овощи/Фрукты',160,2,14.7,1.8],
+
+      // Орехи/Масла (10)
+      ['Грецкий орех','Орехи/Масла',654,15.2,65.2,7],
+      ['Миндаль','Орехи/Масла',609,18.6,53.7,13],
+      ['Арахис жареный','Орехи/Масла',585,26,49,10],
+      ['Арахисовая паста без сахара','Орехи/Масла',590,25,50,11],
+      ['Семечки подсолнечные','Орехи/Масла',584,20.7,52.9,10.5],
+      ['Масло подсолнечное','Орехи/Масла',899,0,99.9,0],
+      ['Масло оливковое','Орехи/Масла',898,0,99.8,0],
+      ['Масло сливочное 82.5%','Орехи/Масла',748,0.5,82.5,0.8],
+      ['Майонез классический','Орехи/Масла',624,2.8,67,2.6],
+      ['Томатная паста','Орехи/Масла',99,4.8,0,19],
+
+      // Сладости/Спорт (13)
+      ['Протеин сывороточный (порошок)','Сладости/Спорт',390,78,6,7],
+      ['Протеиновый батончик (средний)','Сладости/Спорт',320,30,12,20],
+      ['Углеводный гель беговой (100 г)','Сладости/Спорт',260,0,0,65],
+      ['Изотоник готовый (на 100 мл)','Сладости/Спорт',25,0,0,6],
+      ['Мёд натуральный','Сладости/Спорт',328,0.8,0,81.5],
+      ['Варенье / Джем','Сладости/Спорт',260,0.3,0,65],
+      ['Сгущённое молоко','Сладости/Спорт',320,7.2,8.5,56],
+      ['Какао-порошок','Сладости/Спорт',289,24.3,15,10.2],
+      ['Шоколад тёмный 70%','Сладости/Спорт',545,8,35,45],
+      ['Шоколад молочный','Сладости/Спорт',535,7,30,58],
+      ['Зефир','Сладости/Спорт',326,0.8,0,79.8],
+      ['Печенье овсяное','Сладости/Спорт',437,6.5,14.4,71.8],
+      ['Торт бисквитный с кремом','Сладости/Спорт',360,5,16,50],
+
+      // Готовое (10)
+      ['Борщ с мясом','Готовое',58,3.2,2.5,5.5],
+      ['Суп куриный с лапшой','Готовое',45,3.5,1.5,4.2],
+      ['Пельмени с говядиной/свининой','Готовое',275,12,12.5,29],
+      ['Гречка по-купечески с курицей','Готовое',145,10.5,5.5,14],
+      ['Плов с курицей','Готовое',165,9.5,6.2,18],
+      ['Сырники из творога','Готовое',215,15,9,18],
+      ['Блины на молоке','Готовое',230,6,8,33],
+      ['Салат Оливье','Готовое',198,5.4,16.4,7.2],
+      ['Салат крабовый','Готовое',175,6.2,12.5,9.5],
+      ['Шаурма с курицей','Готовое',215,10,9.5,22]
+    ];
+
+    const BASE_PRODUCTS = BASE_PRODUCTS_RAW.map((p, idx) => ({
+      id: 'bp_' + idx, name: p[0], cat: p[1], kcal: p[2], p: p[3], f: p[4], c: p[5]
+    }));
+
+    const GYM_TEMPLATES = {
+      legs: {
+        title: 'Ноги (Компактная база DDX)',
+        exercises: [
+          { name: 'Приседания со штангой (RIR 2)', target: '4×8–10', sets: 4, defReps: 8 },
+          { name: 'Мёртвая / Румынская тяга', target: '3×8–10', sets: 3, defReps: 10 },
+          { name: 'Болгарские приседания с гантелями', target: '3×10', sets: 3, defReps: 10 },
+          { name: 'Сгибания ног в тренажёре', target: '3×10–12', sets: 3, defReps: 12 },
+          { name: 'Жим носками / Икры', target: '4×12–15', sets: 4, defReps: 15 }
+        ]
+      },
+      upper: {
+        title: 'Верх + Кор (DDX → 20 подтягиваний)',
+        exercises: [
+          { name: 'Подтягивания кластерами', target: '6×5–6', sets: 6, defReps: 5 },
+          { name: 'Тяга верхнего блока', target: '3×10–12', sets: 3, defReps: 10 },
+          { name: 'Тяга нижнего блока V-рукоять', target: '3×10–12', sets: 3, defReps: 10 },
+          { name: 'Жим гантелей сидя', target: '3×10', sets: 3, defReps: 10 },
+          { name: 'Сгибания «Молотки»', target: '3×12', sets: 3, defReps: 12 },
+          { name: 'Кор: Каякер / Скручивания / Подъёмы ног', target: '3×15', sets: 3, defReps: 15 }
+        ]
+      },
+      home: {
+        title: 'Дом / Наряд (Кор и планки)',
+        exercises: [
+          { name: 'Планка (сек)', target: '3×60с', sets: 3, defReps: 60 },
+          { name: 'Боковая планка (сек)', target: '3×40с', sets: 3, defReps: 40 },
+          { name: 'Отжимания', target: '4×20', sets: 4, defReps: 20 },
+          { name: 'Ролик для пресса', target: '3×12', sets: 3, defReps: 12 }
+        ]
+      }
+    };
+
+    /* ============================================================
+       4. APP STATE
+       ============================================================ */
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    let state = {
+      dateKey: formatDateKey(new Date()),
+      selectedMeal: 'Завтрак',
+      selectedCat: 'Все',
+      recipePortions: {},
+      expandedRecipes: {},
+      modalProduct: null,
+      activeWorkout: null,
+      resetConfirm: false
+    };
+
+    function getSettings() {
+      return Object.assign({}, DEFAULT_SETTINGS, Storage.get('mt_settings', {}));
+    }
+    function getDayData(dateKey) {
+      return Storage.get('mt_food_' + dateKey, { mode: 'normal', water: 0, items: [] });
+    }
+    function saveDayData(dateKey, data) {
+      Storage.set('mt_food_' + dateKey, data);
+    }
+    function getCustomFoods() { return Storage.get('mt_custom_foods', []); }
+    function getGymLogs() { return Storage.get('mt_gym_logs', []); }
+    function getRunLogs() { return Storage.get('mt_run_logs', []); }
+    function getBodyLogs() { return Storage.get('mt_body_logs', []); }
+
+    /* ============================================================
+       5. NAVIGATION
+       ============================================================ */
+    function switchTab(tabId) {
+      haptic('light');
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tabId === 'today') renderToday();
+      if (tabId === 'food') { renderRecipes(); renderProducts(); renderCustomManage(); }
+      if (tabId === 'gym') renderGymHistory();
+      if (tabId === 'run') { renderRunTab(); renderBodyTab(); }
+      if (tabId === 'settings') renderSettings();
+    }
+
+    /* ============================================================
+       6. TAB 1: СЕГОДНЯ
+       ============================================================ */
+    function changeDate(delta) {
+      haptic('light');
+      const parts = state.dateKey.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + delta);
+      state.dateKey = formatDateKey(d);
+      renderToday();
+    }
+
+    function setDayMode(mode) {
+      haptic('light');
+      const day = getDayData(state.dateKey);
+      day.mode = mode;
+      saveDayData(state.dateKey, day);
+      renderToday();
+    }
+
+    function addWater(delta) {
+      haptic('light');
+      const day = getDayData(state.dateKey);
+      day.water = Math.max(0, (day.water || 0) + delta);
+      saveDayData(state.dateKey, day);
+      renderToday();
+    }
+
+    function deleteFoodItem(id) {
+      haptic('warning');
+      const day = getDayData(state.dateKey);
+      day.items = day.items.filter(i => i.id !== id);
+      saveDayData(state.dateKey, day);
+      renderToday();
+      showToast('Запись удалена');
+    }
+
+    function renderToday() {
+      const settings = getSettings();
+      const day = getDayData(state.dateKey);
+      const todayKey = formatDateKey(new Date());
+
+      // Date header
+      const parts = state.dateKey.split('-').map(Number);
+      const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+      const months = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+      const days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+      document.getElementById('today-date-label').textContent = state.dateKey === todayKey ? 'Сегодня' : `${days[dObj.getDay()]}, ${dObj.getDate()} ${months[dObj.getMonth()]}`;
+      document.getElementById('today-date-sub').textContent = state.dateKey;
+
+      // Mode pills
+      const nBtn = document.getElementById('mode-normal-btn');
+      const hBtn = document.getElementById('mode-heavy-btn');
+      nBtn.textContent = `Обычный (${settings.normal.kcal})`;
+      hBtn.textContent = `Кросс / Сутки (${settings.heavy.kcal})`;
+      nBtn.classList.toggle('active', day.mode !== 'heavy');
+      hBtn.classList.toggle('active', day.mode === 'heavy');
+
+      const target = day.mode === 'heavy' ? settings.heavy : settings.normal;
+
+      // Sum macros & buffer
+      let sumK = 0, sumP = 0, sumF = 0, sumC = 0, bufP = 0;
+      const bufferMeals = ['Завтрак', 'Обед', 'Перекус 17:00'];
+      day.items.forEach(item => {
+        sumK += item.kcal; sumP += item.p; sumF += item.f; sumC += item.c;
+        if (bufferMeals.includes(item.meal)) bufP += item.p;
+      });
+      sumK = Math.round(sumK); sumP = Math.round(sumP); sumF = Math.round(sumF); sumC = Math.round(sumC); bufP = Math.round(bufP);
+
+      // Ring
+      const rem = target.kcal - sumK;
+      const pct = Math.min(1, sumK / Math.max(1, target.kcal));
+      const circ = 314.16;
+      const ring = document.getElementById('kcal-ring');
+      ring.style.strokeDashoffset = circ * (1 - pct);
+      ring.style.stroke = rem < 0 ? 'var(--coral)' : 'var(--amber)';
+
+      const remVal = document.getElementById('kcal-rem-val');
+      const remSub = document.getElementById('kcal-rem-sub');
+      if (rem >= 0) {
+        remVal.textContent = rem;
+        remVal.style.color = 'var(--text)';
+        remSub.textContent = 'осталось';
+      } else {
+        remVal.textContent = '+' + Math.abs(rem);
+        remVal.style.color = 'var(--coral)';
+        remSub.textContent = 'перебор';
+      }
+      document.getElementById('kcal-eaten-text').textContent = `${sumK} / ${target.kcal} ккал`;
+
+      // Macro bars
+      document.getElementById('macro-p-text').textContent = `${sumP} / ${target.p} г`;
+      document.getElementById('bar-p').style.width = Math.min(100, (sumP / Math.max(1, target.p)) * 100) + '%';
+      document.getElementById('macro-f-text').textContent = `${sumF} / ${target.f} г`;
+      document.getElementById('bar-f').style.width = Math.min(100, (sumF / Math.max(1, target.f)) * 100) + '%';
+      document.getElementById('macro-c-text').textContent = `${sumC} / ${target.c} г`;
+      document.getElementById('bar-c').style.width = Math.min(100, (sumC / Math.max(1, target.c)) * 100) + '%';
+
+      // Protein buffer
+      const bufTarget = settings.proteinBuffer || 85;
+      document.getElementById('buffer-val').textContent = `${bufP} / ${bufTarget} г`;
+      document.getElementById('bar-buffer').style.width = Math.min(100, (bufP / Math.max(1, bufTarget)) * 100) + '%';
+      const bufStatus = document.getElementById('buffer-status');
+      if (bufP >= bufTarget) {
+        bufStatus.textContent = 'Буфер закрыт — вечер без срывов ✅';
+        bufStatus.style.color = 'var(--emerald)';
+      } else {
+        bufStatus.textContent = `Добери ещё ${bufTarget - bufP} г до 17:00`;
+        bufStatus.style.color = 'var(--text-muted)';
+      }
+
+      // Water
+      const wGoal = settings.waterGoal || 2500;
+      const wCur = day.water || 0;
+      document.getElementById('water-text').textContent = `${wCur} / ${wGoal} мл`;
+      document.getElementById('bar-water').style.width = Math.min(100, (wCur / Math.max(1, wGoal)) * 100) + '%';
+
+      // Activity summary badge for this date
+      const actBox = document.getElementById('today-activity-badge');
+      const gymsToday = getGymLogs().filter(g => g.date === state.dateKey);
+      const runsToday = getRunLogs().filter(r => r.date === state.dateKey);
+      if (gymsToday.length || runsToday.length) {
+        const partsAct = [];
+        gymsToday.forEach(g => partsAct.push(`🏋️ ${g.title} (${g.tonnage} кг)`));
+        runsToday.forEach(r => partsAct.push(`🏃 Бег ${r.km} км (+${r.elev} м)`));
+        actBox.innerHTML = `<div class="small" style="color:var(--blue); font-weight:600;">${partsAct.join(' · ')}</div>`;
+        actBox.classList.remove('hidden');
+      } else {
+        actBox.classList.add('hidden');
+      }
+
+      // Food log list
+      const listEl = document.getElementById('today-food-list');
+      if (!day.items.length) {
+        listEl.innerHTML = '<div class="muted" style="text-align:center; padding:16px 0;">Пока пусто. Нажми «+ Добавить еду» или выбери рецепт в 1 клик.</div>';
+      } else {
+        listEl.innerHTML = day.items.map(item => `
+          <div class="list-item">
+            <div style="flex:1; min-width:0;">
+              <div class="row" style="margin-bottom:2px;">
+                <span class="badge">${item.meal}</span>
+                <span class="muted small">${item.amount || ''}</span>
+              </div>
+              <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+              <div class="small muted">${Math.round(item.kcal)} ккал · <span style="color:var(--emerald);">Б ${Math.round(item.p)}</span> · Ж ${Math.round(item.f)} · У ${Math.round(item.c)}</div>
+            </div>
+            <button class="btn-xs btn-outline" style="color:var(--coral); border-color:transparent;" onclick="deleteFoodItem('${item.id}')" aria-label="Удалить">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* ============================================================
+       7. TAB 2: ЕДА (РЕЦЕПТЫ, 115+ ПРОДУКТОВ, СВОЙ)
+       ============================================================ */
+    function selectMeal(meal, btn) {
+      haptic('light');
+      state.selectedMeal = meal;
+      document.querySelectorAll('#meal-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const ql = document.getElementById('quick-meal-label');
+      if (ql) ql.textContent = meal;
+    }
+
+    function switchFoodSub(sub) {
+      haptic('light');
+      ['recipes', 'products', 'custom'].forEach(s => {
+        document.getElementById('food-sub-' + s).classList.toggle('active', s === sub);
+        document.getElementById('pane-' + s).classList.toggle('hidden', s !== sub);
+      });
+      if (sub === 'products') renderProducts();
+      if (sub === 'custom') renderCustomManage();
+    }
+
+    function setRecipePortion(id, mult) {
+      haptic('light');
+      state.recipePortions[id] = mult;
+      renderRecipes();
+    }
+
+    function toggleRecipeDetails(id) {
+      state.expandedRecipes[id] = !state.expandedRecipes[id];
+      renderRecipes();
+    }
+
+    function eatRecipe(id) {
+      const r = RECIPES.find(x => x.id === id);
+      if (!r) return;
+      const mult = state.recipePortions[id] || 1;
+      const day = getDayData(state.dateKey);
+      day.items.unshift({
+        id: 'f_' + Date.now() + Math.random().toString(36).slice(2,5),
+        meal: state.selectedMeal,
+        name: r.name,
+        amount: mult === 1 ? '1 порция' : `${mult}× порции`,
+        kcal: r.kcal * mult,
+        p: r.p * mult,
+        f: r.f * mult,
+        c: r.c * mult
+      });
+      saveDayData(state.dateKey, day);
+      haptic('success');
+      showToast(`Добавлено в «${state.selectedMeal}»!`);
+    }
+
+    function renderRecipes() {
+      const box = document.getElementById('pane-recipes');
+      box.innerHTML = RECIPES.map(r => {
+        const mult = state.recipePortions[r.id] || 1;
+        const exp = Boolean(state.expandedRecipes[r.id]);
+        return `
+          <div class="recipe-card">
+            <div class="between" style="align-items:flex-start; cursor:pointer;" onclick="toggleRecipeDetails('${r.id}')">
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:15px;">${r.name}</div>
+                <div class="small muted mt-8" style="margin-top:4px;">
+                  <strong style="color:var(--amber);">${Math.round(r.kcal*mult)} ккал</strong> ·
+                  <span style="color:var(--emerald);">Б ${Math.round(r.p*mult)}</span> ·
+                  Ж ${Math.round(r.f*mult)} · У ${Math.round(r.c*mult)} · ⏱ ${r.time}
+                </div>
+              </div>
+              <span class="muted" style="font-size:12px;">${exp ? '▲' : '▼'}</span>
+            </div>
+
+            ${exp ? `
+              <div class="recipe-details">
+                <p><strong>Продукты:</strong> ${r.ing}</p>
+                <p style="margin-bottom:0;"><strong>Готовка:</strong> ${r.steps}</p>
+              </div>
+            ` : ''}
+
+            <div class="between mt-12">
+              <div class="row" style="gap:4px;">
+                ${[0.5, 1, 1.5].map(m => `
+                  <button class="btn-xs ${mult === m ? 'btn-blue' : 'btn-outline'}" onclick="setRecipePortion('${r.id}', ${m})">${m}×</button>
+                `).join('')}
+              </div>
+              <button class="btn-sm btn-primary" onclick="eatRecipe('${r.id}')">+ Съел</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const CATEGORIES = ['Все','Мясо/Рыба','Молочка/Яйца','Крупы/Хлеб','Овощи/Фрукты','Орехи/Масла','Сладости/Спорт','Готовое','Мои'];
+
+    function selectCategory(cat) {
+      haptic('light');
+      state.selectedCat = cat;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      // Render category pills
+      document.getElementById('cat-pills').innerHTML = CATEGORIES.map(c => `
+        <button class="pill ${state.selectedCat === c ? 'active-blue' : ''}" onclick="selectCategory('${c}')">${c}</button>
+      `).join('');
+
+      const q = (document.getElementById('prod-search').value || '').trim().toLowerCase();
+      const custom = getCustomFoods().map(c => Object.assign({}, c, { cat: 'Мои' }));
+      const all = [...custom, ...BASE_PRODUCTS];
+
+      const filtered = all.filter(p => {
+        const matchCat = state.selectedCat === 'Все' || p.cat === state.selectedCat;
+        const matchQ = !q || p.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const list = document.getElementById('products-list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="muted" style="padding:14px; text-align:center;">Ничего не найдено. Можно добавить во вкладке «+ Свой».</div>';
+        return;
+      }
+      list.innerHTML = filtered.slice(0, 60).map(p => `
+        <div class="list-item" style="cursor:pointer;" onclick="openProductModal('${p.id}')">
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:600; font-size:14px;">${escapeHtml(p.name)}</div>
+            <div class="small muted">${p.kcal} ккал · Б ${p.p} · Ж ${p.f} · У ${p.c} <span style="opacity:0.7;">(на 100г)</span></div>
+          </div>
+          <button class="btn-xs btn-outline">+</button>
+        </div>
+      `).join('');
+    }
+
+    function openProductModal(id) {
+      const all = [...getCustomFoods(), ...BASE_PRODUCTS];
+      const prod = all.find(p => p.id === id);
+      if (!prod) return;
+      state.modalProduct = prod;
+      document.getElementById('pm-title').textContent = prod.name;
+      document.getElementById('pm-base').textContent = `На 100 г: ${prod.kcal} ккал · Б ${prod.p} · Ж ${prod.f} · У ${prod.c}`;
+      document.getElementById('pm-grams').value = 100;
+      document.getElementById('pm-meal-name').textContent = state.selectedMeal;
+      updateProductModalPreview();
+      document.getElementById('product-modal').classList.remove('hidden');
+      haptic('light');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      state.modalProduct = null;
+    }
+
+    function setModalGrams(g) {
+      document.getElementById('pm-grams').value = g;
+      updateProductModalPreview();
+    }
+
+    function updateProductModalPreview() {
+      const p = state.modalProduct;
+      if (!p) return;
+      const g = Math.max(0, parseFloat(document.getElementById('pm-grams').value) || 0);
+      const k = g / 100;
+      document.getElementById('pm-calc-kcal').textContent = `${Math.round(p.kcal * k)} ккал`;
+      document.getElementById('pm-calc-macros').textContent = `Б: ${(p.p*k).toFixed(1)} · Ж: ${(p.f*k).toFixed(1)} · У: ${(p.c*k).toFixed(1)}`;
+    }
+
+    function confirmAddProduct() {
+      const p = state.modalProduct;
+      if (!p) return;
+      const g = parseFloat(document.getElementById('pm-grams').value) || 0;
+      if (g <= 0) { showToast('Введи граммы', true); return; }
+      const k = g / 100;
+      const day = getDayData(state.dateKey);
+      day.items.unshift({
+        id: 'f_' + Date.now(),
+        meal: state.selectedMeal,
+        name: p.name,
+        amount: `${g} г`,
+        kcal: p.kcal * k,
+        p: p.p * k,
+        f: p.f * k,
+        c: p.c * k
+      });
+      saveDayData(state.dateKey, day);
+      closeProductModal();
+      haptic('success');
+      showToast('Добавлено в дневник!');
+    }
+
+    function addQuickPortion() {
+      const name = document.getElementById('qf-name').value.trim();
+      const kcal = parseFloat(document.getElementById('qf-kcal').value) || 0;
+      const p = parseFloat(document.getElementById('qf-p').value) || 0;
+      const f = parseFloat(document.getElementById('qf-f').value) || 0;
+      const c = parseFloat(document.getElementById('qf-c').value) || 0;
+      if (!name || kcal <= 0) { showToast('Укажи название и ккал', true); return; }
+
+      const day = getDayData(state.dateKey);
+      day.items.unshift({
+        id: 'f_' + Date.now(),
+        meal: state.selectedMeal,
+        name, amount: 'порция', kcal, p, f, c
+      });
+      saveDayData(state.dateKey, day);
+      ['qf-name','qf-kcal','qf-p','qf-f','qf-c'].forEach(id => document.getElementById(id).value = '');
+      haptic('success');
+      showToast(`Добавлено в «${state.selectedMeal}»!`);
+    }
+
+    function saveCustomProduct() {
+      const name = document.getElementById('cf-name').value.trim();
+      const kcal = parseFloat(document.getElementById('cf-kcal').value) || 0;
+      const p = parseFloat(document.getElementById('cf-p').value) || 0;
+      const f = parseFloat(document.getElementById('cf-f').value) || 0;
+      const c = parseFloat(document.getElementById('cf-c').value) || 0;
+      if (!name || kcal <= 0) { showToast('Укажи название и ккал на 100г', true); return; }
+
+      const list = getCustomFoods();
+      list.unshift({ id: 'cf_' + Date.now(), name, cat: 'Мои', kcal, p, f, c });
+      Storage.set('mt_custom_foods', list);
+      ['cf-name','cf-kcal','cf-p','cf-f','cf-c'].forEach(id => document.getElementById(id).value = '');
+      renderCustomManage();
+      haptic('success');
+      showToast('Продукт сохранён в базу!');
+    }
+
+    function deleteCustomProduct(id) {
+      const list = getCustomFoods().filter(x => x.id !== id);
+      Storage.set('mt_custom_foods', list);
+      renderCustomManage();
+      showToast('Удалено из базы');
+    }
+
+    function renderCustomManage() {
+      const list = getCustomFoods();
+      const el = document.getElementById('custom-products-manage');
+      if (!list.length) { el.innerHTML = ''; return; }
+      el.innerHTML = `<div class="muted small mb-8">Твои сохранённые продукты (${list.length}):</div>` +
+        list.map(p => `
+          <div class="list-item">
+            <div>
+              <div style="font-weight:600; font-size:13px;">${escapeHtml(p.name)}</div>
+              <div class="small muted">${p.kcal} ккал · Б ${p.p} · Ж ${p.f} · У ${p.c}</div>
+            </div>
+            <button class="btn-xs btn-outline" style="color:var(--coral);" onclick="deleteCustomProduct('${p.id}')">✕</button>
+          </div>
+        `).join('');
+    }
+
+    /* ============================================================
+       8. TAB 3: ЗАЛ (DDX) + REST TIMER
+       ============================================================ */
+    let restSec = 0;
+    let restInterval = null;
+    let restPaused = false;
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(restSec / 60)).padStart(2, '0');
+      const s = String(restSec % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function startTimer(sec) {
+      haptic('light');
+      clearInterval(restInterval);
+      restSec = sec;
+      restPaused = false;
+      updateTimerUI();
+      restInterval = setInterval(() => {
+        if (restPaused) return;
+        restSec--;
+        updateTimerUI();
+        if (restSec <= 0) {
+          clearInterval(restInterval);
+          restInterval = null;
+          playBeep();
+          haptic('success');
+          showToast('Отдых окончен — к подходу!');
+        }
+      }, 1000);
+    }
+
+    function togglePauseTimer() {
+      if (!restInterval && restSec <= 0) return;
+      restPaused = !restPaused;
+      haptic('light');
+    }
+
+    function resetTimer() {
+      clearInterval(restInterval);
+      restInterval = null;
+      restSec = 0;
+      restPaused = false;
+      updateTimerUI();
+    }
+
+    function getLastExerciseHint(exName) {
+      const logs = getGymLogs();
+      for (const log of logs) {
+        const found = (log.exercises || []).find(e => e.name === exName);
+        if (found && found.sets && found.sets.length) {
+          const best = found.sets.find(s => s.done) || found.sets[0];
+          return `Прошлый раз: ${best.w || 0} кг × ${best.r || 0}`;
+        }
+      }
+      return '';
+    }
+
+    function loadGymTemplate(key) {
+      haptic('medium');
+      const tpl = GYM_TEMPLATES[key];
+      state.activeWorkout = {
+        title: tpl.title,
+        exercises: tpl.exercises.map(ex => ({
+          name: ex.name,
+          target: ex.target,
+          sets: Array.from({ length: ex.sets }, () => ({ w: '', r: ex.defReps, done: false }))
+        }))
+      };
+      document.getElementById('active-workout-box').classList.remove('hidden');
+      renderActiveWorkout();
+    }
+
+    function addCustomExercise() {
+      const input = document.getElementById('new-ex-name');
+      const name = input.value.trim();
+      if (!name || !state.activeWorkout) return;
+      state.activeWorkout.exercises.push({
+        name, target: '3×10',
+        sets: [{ w: '', r: 10, done: false }, { w: '', r: 10, done: false }, { w: '', r: 10, done: false }]
+      });
+      input.value = '';
+      renderActiveWorkout();
+    }
+
+    function addSetToEx(exIdx) {
+      const ex = state.activeWorkout.exercises[exIdx];
+      const last = ex.sets[ex.sets.length - 1] || { w: '', r: 10 };
+      ex.sets.push({ w: last.w, r: last.r, done: false });
+      renderActiveWorkout();
+    }
+
+    function removeSetFromEx(exIdx, sIdx) {
+      state.activeWorkout.exercises[exIdx].sets.splice(sIdx, 1);
+      renderActiveWorkout();
+    }
+
+    function updateSetField(exIdx, sIdx, field, val) {
+      state.activeWorkout.exercises[exIdx].sets[sIdx][field] = val;
+      updateWorkoutStats();
+    }
+
+    function toggleSetDone(exIdx, sIdx) {
+      const s = state.activeWorkout.exercises[exIdx].sets[sIdx];
+      s.done = !s.done;
+      haptic(s.done ? 'success' : 'light');
+      renderActiveWorkout();
+    }
+
+    function updateWorkoutStats() {
+      if (!state.activeWorkout) return;
+      let sets = 0, tonnage = 0;
+      state.activeWorkout.exercises.forEach(ex => {
+        ex.sets.forEach(s => {
+          if (s.done) {
+            sets++;
+            tonnage += (parseFloat(s.w) || 0) * (parseFloat(s.r) || 0);
+          }
+        });
+      });
+      document.getElementById('active-workout-stats').textContent = `${sets} подх · ${Math.round(tonnage)} кг`;
+    }
+
+    function renderActiveWorkout() {
+      if (!state.activeWorkout) return;
+      document.getElementById('active-workout-title').textContent = state.activeWorkout.title;
+      const box = document.getElementById('active-exercises-list');
+      box.innerHTML = state.activeWorkout.exercises.map((ex, ei) => {
+        const hint = getLastExerciseHint(ex.name);
+        return `
+          <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+            <div class="between mb-8">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${escapeHtml(ex.name)}</div>
+                <div class="small muted">${ex.target}${hint ? ' · <span style="color:var(--blue);">' + hint + '</span>' : ''}</div>
+              </div>
+              <button class="btn-xs btn-outline" onclick="addSetToEx(${ei})">+ Подход</button>
+            </div>
+            <div class="set-row small muted" style="margin-bottom:4px; text-align:center;">
+              <span>#</span><span>Вес (кг)</span><span>Повт/сек</span><span>Готово</span><span></span>
+            </div>
+            ${ex.sets.map((s, si) => `
+              <div class="set-row">
+                <span class="muted small" style="text-align:center;">${si + 1}</span>
+                <input type="number" step="0.5" inputmode="decimal" placeholder="0" value="${s.w}" oninput="updateSetField(${ei},${si},'w',this.value)">
+                <input type="number" inputmode="numeric" placeholder="10" value="${s.r}" oninput="updateSetField(${ei},${si},'r',this.value)">
+                <button class="set-check ${s.done ? 'done' : ''}" onclick="toggleSetDone(${ei},${si})">✓</button>
+                <button class="btn-xs btn-outline" style="color:var(--coral); border-color:transparent;" onclick="removeSetFromEx(${ei},${si})">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+      updateWorkoutStats();
+    }
+
+    function finishWorkout() {
+      if (!state.activeWorkout) return;
+      let sets = 0, tonnage = 0;
+      state.activeWorkout.exercises.forEach(ex => {
+        ex.sets.forEach(s => {
+          if (s.done) {
+            sets++;
+            tonnage += (parseFloat(s.w) || 0) * (parseFloat(s.r) || 0);
+          }
+        });
+      });
+      if (sets === 0) { showToast('Отметь хотя бы 1 подход галочкой ✓', true); return; }
+
+      const logs = getGymLogs();
+      logs.unshift({
+        id: 'g_' + Date.now(),
+        date: state.dateKey,
+        title: state.activeWorkout.title,
+        sets,
+        tonnage: Math.round(tonnage),
+        exercises: state.activeWorkout.exercises
+      });
+      Storage.set('mt_gym_logs', logs.slice(0, 40));
+      state.activeWorkout = null;
+      document.getElementById('active-workout-box').classList.add('hidden');
+      renderGymHistory();
+      haptic('success');
+      showToast('Тренировка сохранена!');
+    }
+
+    function cancelWorkout() {
+      state.activeWorkout = null;
+      document.getElementById('active-workout-box').classList.add('hidden');
+      haptic('light');
+    }
+
+    function deleteGymLog(id) {
+      const logs = getGymLogs().filter(x => x.id !== id);
+      Storage.set('mt_gym_logs', logs);
+      renderGymHistory();
+      showToast('Тренировка удалена');
+    }
+
+    function renderGymHistory() {
+      const logs = getGymLogs();
+      const box = document.getElementById('gym-history-list');
+      if (!logs.length) {
+        box.innerHTML = '<div class="muted" style="text-align:center; padding:12px 0;">История пуста. Выбери шаблон выше, чтобы начать тренировку.</div>';
+        return;
+      }
+      box.innerHTML = logs.map(g => `
+        <details style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <summary style="list-style:none; cursor:pointer;" class="between">
+            <div>
+              <div style="font-weight:700; font-size:14px;">${escapeHtml(g.title)}</div>
+              <div class="small muted">${g.date} · ${g.sets} подх · <strong style="color:var(--emerald);">${g.tonnage} кг</strong></div>
+            </div>
+            <button class="btn-xs btn-outline" style="color:var(--coral); border-color:transparent;" onclick="event.preventDefault(); deleteGymLog('${g.id}')">✕</button>
+          </summary>
+          <div class="mt-8 small muted">
+            ${(g.exercises || []).map(ex => {
+              const doneSets = (ex.sets || []).filter(s => s.done).map(s => `${s.w || 0}×${s.r || 0}`).join(', ');
+              return doneSets ? `<div style="margin-bottom:3px;"><strong style="color:var(--text);">${escapeHtml(ex.name)}:</strong> ${doneSets}</div>` : '';
+            }).join('')}
+          </div>
+        </details>
+      `).join('');
+    }
+
+    /* ============================================================
+       9. TAB 4: БЕГ И ПРОГРЕСС (СУШКА)
+       ============================================================ */
+    function setRunPhase(phase) {
+      haptic('light');
+      const s = getSettings();
+      s.runPhase = phase;
+      Storage.set('mt_settings', s);
+      renderRunTab();
+    }
+
+    function getMondayOfCurrentWeek() {
+      const now = new Date();
+      const day = now.getDay() || 7; // 1=Mon..7=Sun
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (day - 1));
+      return formatDateKey(mon);
+    }
+
+    function addRunLog() {
+      const km = parseFloat(document.getElementById('run-km').value) || 0;
+      const elev = parseInt(document.getElementById('run-elev').value) || 0;
+      const min = parseFloat(document.getElementById('run-min').value) || 0;
+      const hr = parseInt(document.getElementById('run-hr').value) || 0;
+      const zone = document.getElementById('run-zone').value;
+      const note = document.getElementById('run-note').value.trim();
+
+      if (km <= 0) { showToast('Укажи дистанцию в км', true); return; }
+
+      let pace = '—';
+      if (min > 0 && km > 0) {
+        const pDec = min / km;
+        const pm = Math.floor(pDec);
+        const ps = String(Math.round((pDec - pm) * 60)).padStart(2, '0');
+        pace = `${pm}:${ps} /км`;
+      }
+
+      const logs = getRunLogs();
+      logs.unshift({
+        id: 'r_' + Date.now(),
+        date: state.dateKey,
+        km, elev, min, hr, zone, note, pace
+      });
+      Storage.set('mt_run_logs', logs.slice(0, 60));
+      ['run-km','run-elev','run-min','run-hr','run-note'].forEach(id => document.getElementById(id).value = '');
+      renderRunTab();
+      haptic('success');
+      showToast('Пробежка записана!');
+    }
+
+    function deleteRunLog(id) {
+      Storage.set('mt_run_logs', getRunLogs().filter(x => x.id !== id));
+      renderRunTab();
+      showToast('Пробежка удалена');
+    }
+
+    function renderRunTab() {
+      const s = getSettings();
+      const logs = getRunLogs();
+      const monKey = getMondayOfCurrentWeek();
+
+      let weekKm = 0, weekElev = 0;
+      logs.forEach(r => {
+        if (r.date >= monKey) { weekKm += r.km; weekElev += (r.elev || 0); }
+      });
+
+      const goal = s.runGoal || 45;
+      document.getElementById('week-km').textContent = `${weekKm.toFixed(1)} / ${goal} км`;
+      document.getElementById('week-elev').textContent = `+${weekElev} м`;
+      document.getElementById('bar-week-km').style.width = Math.min(100, (weekKm / Math.max(1, goal)) * 100) + '%';
+
+      // Phase pills
+      const phases = ['Неделя 1 · База','Неделя 2 · База+','Неделя 3 · Пик','Неделя 4 · Разгрузка'];
+      const shortLabels = ['Нед 1 База','Нед 2 База+','Нед 3 Пик','Нед 4 Разгрузка'];
+      document.getElementById('phase-pills').innerHTML = phases.map((ph, i) => `
+        <button class="pill ${s.runPhase === ph ? 'active-blue' : ''}" onclick="setRunPhase('${ph}')">${shortLabels[i]}</button>
+      `).join('');
+
+      // History
+      const list = document.getElementById('run-history-list');
+      if (!logs.length) {
+        list.innerHTML = '<div class="muted" style="text-align:center; padding:12px 0;">Пробежек пока нет.</div>';
+        return;
+      }
+      list.innerHTML = logs.map(r => {
+        let zClass = 'badge-emerald';
+        if (r.zone.includes('3')) zClass = 'badge-amber';
+        else if (r.zone.includes('4')) zClass = 'badge-coral';
+        else if (r.zone.includes('Дорожка')) zClass = 'badge-blue';
+        return `
+          <div class="list-item">
+            <div style="flex:1;">
+              <div class="row mb-8" style="margin-bottom:3px;">
+                <span class="badge ${zClass}">${r.zone}</span>
+                <span class="small muted">${r.date}</span>
+              </div>
+              <div style="font-weight:700; font-size:15px;">${r.km} км ${r.elev ? `· +${r.elev} м` : ''} ${r.pace !== '—' ? `· ${r.pace}` : ''}</div>
+              <div class="small muted">${r.hr ? `Пульс ${r.hr} уд/мин` : ''}${r.note ? (r.hr ? ' · ' : '') + escapeHtml(r.note) : ''}</div>
+            </div>
+            <button class="btn-xs btn-outline" style="color:var(--coral); border-color:transparent;" onclick="deleteRunLog('${r.id}')">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addBodyLog() {
+      const w = parseFloat(document.getElementById('body-weight').value);
+      const waist = parseFloat(document.getElementById('body-waist').value) || 0;
+      const date = document.getElementById('body-date').value || state.dateKey;
+      if (!w || w <= 20) { showToast('Введи корректный вес', true); return; }
+
+      const logs = getBodyLogs();
+      logs.push({ id: 'b_' + Date.now(), date, weight: w, waist });
+      logs.sort((a, b) => a.date.localeCompare(b.date));
+      Storage.set('mt_body_logs', logs.slice(-50));
+      document.getElementById('body-weight').value = '';
+      document.getElementById('body-waist').value = '';
+      renderBodyTab();
+      haptic('success');
+      showToast('Замер записан!');
+    }
+
+    function deleteBodyLog(id) {
+      Storage.set('mt_body_logs', getBodyLogs().filter(x => x.id !== id));
+      renderBodyTab();
+      showToast('Замер удалён');
+    }
+
+    function renderBodyTab() {
+      const s = getSettings();
+      const logs = getBodyLogs();
+      if (!document.getElementById('body-date').value) {
+        document.getElementById('body-date').value = state.dateKey;
+      }
+
+      document.getElementById('weight-goal-badge').textContent = `${s.startWeight} → ${s.goalWeight} кг`;
+      const curW = logs.length ? logs[logs.length - 1].weight : s.startWeight;
+      const totalDiff = Math.max(0.1, s.startWeight - s.goalWeight);
+      const lost = Math.max(0, s.startWeight - curW);
+      const pct = Math.min(100, (lost / totalDiff) * 100);
+
+      document.getElementById('weight-progress-text').textContent = `Сброшено: ${lost.toFixed(1)} из ${totalDiff.toFixed(1)} кг`;
+      document.getElementById('weight-current-text').textContent = `${curW} кг`;
+      document.getElementById('bar-weight').style.width = pct + '%';
+
+      // SVG Chart
+      const chartBox = document.getElementById('weight-chart-container');
+      if (logs.length < 2) {
+        chartBox.innerHTML = '<div class="muted small" style="text-align:center; padding:18px 8px;">Добавь минимум 2 замера веса, чтобы появился график сушки</div>';
+      } else {
+        const W = 320, H = 120, pad = 20;
+        const vals = logs.map(l => l.weight);
+        const minV = Math.min(...vals, s.goalWeight) - 1;
+        const maxV = Math.max(...vals, s.startWeight) + 1;
+        const mapX = i => pad + (i / (logs.length - 1)) * (W - pad * 2);
+        const mapY = v => H - pad - ((v - minV) / Math.max(0.1, maxV - minV)) * (H - pad * 2);
+
+        const pts = logs.map((l, i) => `${mapX(i).toFixed(1)},${mapY(l.weight).toFixed(1)}`).join(' ');
+        const goalY = mapY(s.goalWeight).toFixed(1);
+
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+            <line x1="${pad}" y1="${goalY}" x2="${W-pad}" y2="${goalY}" stroke="#10b981" stroke-dasharray="4 4" stroke-width="1.5" opacity="0.7"/>
+            <text x="${W-pad}" y="${goalY - 4}" fill="#10b981" font-size="10" text-anchor="end">Цель ${s.goalWeight} кг</text>
+            <polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+            ${logs.map((l, i) => `
+              <circle cx="${mapX(i).toFixed(1)}" cy="${mapY(l.weight).toFixed(1)}" r="3.5" fill="#f0f6fc" stroke="#3b82f6" stroke-width="2"/>
+            `).join('')}
+          </svg>
+        `;
+      }
+
+      // Log table
+      const list = document.getElementById('body-history-list');
+      if (!logs.length) {
+        list.innerHTML = '';
+      } else {
+        list.innerHTML = [...logs].reverse().map(b => `
+          <div class="list-item">
+            <div class="row">
+              <strong>${b.weight} кг</strong>
+              ${b.waist ? `<span class="badge">Талия ${b.waist} см</span>` : ''}
+              <span class="small muted">${b.date}</span>
+            </div>
+            <button class="btn-xs btn-outline" style="color:var(--coral); border-color:transparent;" onclick="deleteBodyLog('${b.id}')">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* ============================================================
+       10. TAB 5: НАСТРОЙКИ, КАЛЬКУЛЯТОР, BACKUP
+       ============================================================ */
+    function renderSettings() {
+      const s = getSettings();
+      const badge = document.getElementById('storage-status-badge');
+      badge.textContent = hasCloud ? 'Telegram CloudStorage ☁️' : 'Локальная память (браузер)';
+      badge.className = 'badge ' + (hasCloud ? 'badge-emerald' : 'badge-blue');
+
+      document.getElementById('set-name').value = s.name;
+      document.getElementById('set-n-kcal').value = s.normal.kcal;
+      document.getElementById('set-n-p').value = s.normal.p;
+      document.getElementById('set-n-f').value = s.normal.f;
+      document.getElementById('set-n-c').value = s.normal.c;
+      document.getElementById('set-h-kcal').value = s.heavy.kcal;
+      document.getElementById('set-h-p').value = s.heavy.p;
+      document.getElementById('set-h-f').value = s.heavy.f;
+      document.getElementById('set-h-c').value = s.heavy.c;
+      document.getElementById('set-buf').value = s.proteinBuffer;
+      document.getElementById('set-water').value = s.waterGoal;
+      document.getElementById('set-rungoal').value = s.runGoal;
+      document.getElementById('set-w-start').value = s.startWeight;
+      document.getElementById('set-w-goal').value = s.goalWeight;
+    }
+
+    function saveSettingsForm() {
+      const s = getSettings();
+      s.name = document.getElementById('set-name').value.trim() || 'Атлет';
+      s.normal = {
+        kcal: parseInt(document.getElementById('set-n-kcal').value) || 2300,
+        p: parseInt(document.getElementById('set-n-p').value) || 165,
+        f: parseInt(document.getElementById('set-n-f').value) || 65,
+        c: parseInt(document.getElementById('set-n-c').value) || 245
+      };
+      s.heavy = {
+        kcal: parseInt(document.getElementById('set-h-kcal').value) || 2600,
+        p: parseInt(document.getElementById('set-h-p').value) || 165,
+        f: parseInt(document.getElementById('set-h-f').value) || 65,
+        c: parseInt(document.getElementById('set-h-c').value) || 320
+      };
+      s.proteinBuffer = parseInt(document.getElementById('set-buf').value) || 85;
+      s.waterGoal = parseInt(document.getElementById('set-water').value) || 2500;
+      s.runGoal = parseInt(document.getElementById('set-rungoal').value) || 45;
+      s.startWeight = parseFloat(document.getElementById('set-w-start').value) || 86;
+      s.goalWeight = parseFloat(document.getElementById('set-w-goal').value) || 78;
+
+      Storage.set('mt_settings', s);
+      haptic('success');
+      showToast('Настройки сохранены!');
+    }
+
+    function applyCalculator() {
+      const sex = document.getElementById('calc-sex').value;
+      const age = parseInt(document.getElementById('calc-age').value) || 30;
+      const w = parseFloat(document.getElementById('calc-w').value) || 80;
+      const h = parseFloat(document.getElementById('calc-h').value) || 178;
+      const act = parseFloat(document.getElementById('calc-act').value) || 1.55;
+      const goal = document.getElementById('calc-goal').value;
+
+      // Mifflin-St Jeor
+      let bmr = 10 * w + 6.25 * h - 5 * age + (sex === 'm' ? 5 : -161);
+      let tdee = bmr * act;
+      if (goal === 'cut') tdee *= 0.82;
+      if (goal === 'bulk') tdee *= 1.12;
+
+      const kcal = Math.round(tdee / 10) * 10;
+      const p = Math.round(w * 2);
+      const f = Math.round(w * 0.8);
+      const c = Math.max(50, Math.round((kcal - p * 4 - f * 9) / 4));
+
+      const hKcal = kcal + 300;
+      const hC = c + 75;
+
+      const s = getSettings();
+      s.normal = { kcal, p, f, c };
+      s.heavy = { kcal: hKcal, p, f, c: hC };
+      s.proteinBuffer = Math.round(p * 0.52);
+      s.startWeight = w;
+      if (goal === 'cut') s.goalWeight = Math.round((w - 6) * 10) / 10;
+      Storage.set('mt_settings', s);
+      renderSettings();
+      haptic('success');
+      showToast(`Нормы применены: ${kcal} ккал!`);
+    }
+
+    function collectAllBackupData() {
+      const out = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('mt_')) {
+          try { out[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+        }
+      }
+      return out;
+    }
+
+    function exportJSONCopy() {
+      const str = JSON.stringify(collectAllBackupData());
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        haptic('success');
+        showToast('JSON скопирован в буфер!');
+      } catch (e) {
+        showToast('Не удалось скопировать', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportJSONDownload() {
+      const str = JSON.stringify(collectAllBackupData(), null, 2);
+      const blob = new Blob([str], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-tracker-backup-${formatDateKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      haptic('success');
+      showToast('Файл бэкапа скачан');
+    }
+
+    function importJSON() {
+      const raw = document.getElementById('import-json-area').value.trim();
+      if (!raw) { showToast('Вставь JSON в поле выше', true); return; }
+      try {
+        const obj = JSON.parse(raw);
+        Object.keys(obj).forEach(k => {
+          if (k.startsWith('mt_')) Storage.set(k, obj[k]);
+        });
+        document.getElementById('import-json-area').value = '';
+        renderSettings();
+        renderToday();
+        haptic('success');
+        showToast('Данные успешно восстановлены!');
+      } catch (e) {
+        showToast('Ошибка формата JSON', true);
+      }
+    }
+
+    function handleResetAll() {
+      const btn = document.getElementById('reset-all-btn');
+      if (!state.resetConfirm) {
+        state.resetConfirm = true;
+        btn.textContent = 'Точно удалить всё? Нажми ещё раз';
+        btn.className = 'btn-danger-solid w-full mt-8';
+        haptic('warning');
+        setTimeout(() => {
+          state.resetConfirm = false;
+          btn.textContent = 'Сбросить все данные';
+          btn.className = 'btn-danger w-full mt-8';
+        }, 4000);
+        return;
+      }
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('mt_')) keys.push(k);
+      }
+      keys.forEach(k => {
+        localStorage.removeItem(k);
+        if (hasCloud) { try { tg.CloudStorage.removeItem(k, () => {}); } catch (e) {} }
+      });
+      state.resetConfirm = false;
+      btn.textContent = 'Сбросить все данные';
+      btn.className = 'btn-danger w-full mt-8';
+      renderSettings();
+      renderToday();
+      haptic('success');
+      showToast('Все данные сброшены');
+    }
+
+    /* ============================================================
+       11. UTILS & INIT
+       ============================================================ */
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const syncKeys = [
+        'mt_settings', 'mt_custom_foods', 'mt_body_logs',
+        'mt_run_logs', 'mt_gym_logs', 'mt_food_' + state.dateKey
+      ];
+      renderToday();
+      Storage.syncFromCloud(syncKeys, () => {
+        renderToday();
+      });
+    });
+  </script>
+</body>
+</html>
